@@ -348,6 +348,153 @@
                 padding: 25px 15px;
             }
         }
+
+        /* 下载确认弹窗 */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .72);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: .25s;
+    padding: 20px;
+}
+
+.modal-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal {
+    width: 100%;
+    max-width: 440px;
+    background: #111827;
+    border: 1px solid #34415e;
+    border-radius: 18px;
+    padding: 30px;
+    position: relative;
+    transform: translateY(20px) scale(.97);
+    transition: .25s;
+    box-shadow: 0 25px 80px #0009;
+}
+
+.modal-overlay.show .modal {
+    transform: translateY(0) scale(1);
+}
+
+.modal-close {
+    position: absolute;
+    top: 15px;
+    right: 18px;
+    background: none;
+    border: none;
+    color: #8993a9;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    color: white;
+}
+
+.modal-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 18px;
+    border-radius: 17px;
+    display: grid;
+    place-items: center;
+    font-size: 27px;
+    background: linear-gradient(135deg, #537bff, #9568f5);
+}
+
+.modal h2 {
+    text-align: center;
+    font-size: 23px;
+    margin-bottom: 8px;
+}
+
+.modal-desc {
+    text-align: center;
+    font-size: 13px;
+    color: #929bb0;
+    margin-bottom: 25px;
+}
+
+.modal-info {
+    background: #0b1220;
+    border: 1px solid #26334b;
+    border-radius: 12px;
+    padding: 17px;
+    margin-bottom: 18px;
+}
+
+.modal-info div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+.modal-info span:first-child {
+    color: #8993a9;
+}
+
+.modal-info span:last-child {
+    color: #e8ecf5;
+}
+
+.modal-warning {
+    padding: 12px 14px;
+    background: #292313;
+    border: 1px solid #574626;
+    border-radius: 9px;
+    color: #e8c77c;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-bottom: 22px;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.modal-buttons button {
+    flex: 1;
+    border: none;
+    cursor: pointer;
+    padding: 13px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.modal-cancel {
+    background: #252e40;
+    color: #c7cfe0;
+}
+
+.modal-cancel:hover {
+    background: #354158;
+}
+
+.modal-confirm {
+    background: linear-gradient(110deg, #587bff, #8665ed);
+    color: white;
+}
+
+.modal-confirm:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px #587bff44;
+}
     </style>
 </head>
 
@@ -479,9 +626,10 @@
                     获取 Jorenoe Windows Lock，
                     开始体验更加可控的桌面授权流程。
                 </p>
-                <a href="https://github.com/JoraNoe/JorenoeWindowsLock.io/releases/download/1.0.0/JorenoeSecureAccess.exe" class="btn btn-primary">
-                    ↓ 下载 Windows 版本
-                </a>
+                <button type="button" class="btn btn-primary" onclick="openDownloadModal()"
+    style="border:none;cursor:pointer;">
+    ↓ 下载 Windows 版本
+</button>
 
                 <div class="info">
                     <span>平台：Windows x64</span>
@@ -534,6 +682,97 @@
         Designed & Developed by Jorenoe.
     </div>
 </footer>
+<!-- 下载确认弹窗 -->
+<div class="modal-overlay" id="downloadModal"
+     onclick="closeDownloadOutside(event)">
 
+    <div class="modal">
+
+        <button class="modal-close"
+                onclick="closeDownloadModal()">
+            ×
+        </button>
+
+        <div class="modal-icon">⬇</div>
+
+        <h2>准备下载</h2>
+
+        <p class="modal-desc">
+            即将下载 Jorenoe Windows Lock
+        </p>
+
+        <div class="modal-info">
+            <div>
+                <span>软件名称</span>
+                <span>Jorenoe Windows Lock</span>
+            </div>
+
+            <div>
+                <span>当前版本</span>
+                <span>v1.0.0</span>
+            </div>
+
+            <div>
+                <span>文件名称</span>
+                <span>JorenoeSecureAccess.exe</span>
+            </div>
+
+            <div>
+                <span>运行平台</span>
+                <span>Windows x64</span>
+            </div>
+        </div>
+
+        <div class="modal-warning">
+            ⚠ 请确认下载来源为 Jorenoe 官方 GitHub
+            Releases。下载后建议检查文件来源及安全性。
+        </div>
+
+        <div class="modal-buttons">
+            <button class="modal-cancel"
+                    onclick="closeDownloadModal()">
+                取消
+            </button>
+
+            <button class="modal-confirm"
+                    onclick="confirmDownload()">
+                确认下载
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const downloadUrl =
+        "https://github.com/JoraNoe/JorenoeWindowsLock.io/releases/download/1.0.0/JorenoeSecureAccess.exe";
+
+    function openDownloadModal() {
+        document.getElementById("downloadModal")
+            .classList.add("show");
+    }
+
+    function closeDownloadModal() {
+        document.getElementById("downloadModal")
+            .classList.remove("show");
+    }
+
+    function closeDownloadOutside(event) {
+        if (event.target.id === "downloadModal") {
+            closeDownloadModal();
+        }
+    }
+
+    function confirmDownload() {
+        window.location.href = downloadUrl;
+        closeDownloadModal();
+    }
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeDownloadModal();
+        }
+    });
+</script>
 </body>
 </html>
